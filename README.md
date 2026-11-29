@@ -27,13 +27,4 @@
 
 </div>
 
----
 
-<div align="center">
-<div align="center">
-  <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=25&pause=1000&color=F3E4C9&center=true&vCenter=true&width=500&height=30&lines=Goodbye!;Enjoy+the+rest+of+the+day!" alt="Typing SVG" />
-  </a>
-</div>
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:58a6ff,100:0d1117&height=100&section=footer" />
-</div>
