@@ -7,6 +7,7 @@
 Edit DETAILS to change the whoami card, and tools/icons.json for the tech strip.
 Standard library only; --refresh also needs git on the PATH.
 """
+import base64
 import datetime as dt
 import json
 import os
@@ -14,6 +15,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import textwrap
 import urllib.parse
 import urllib.request
 from html import escape
@@ -30,16 +32,39 @@ DETAILS = {
     ],
     "rows": [
         ("FOCUS", "Cyber Security · Data Science & ML · Web Development · UI/UX Design"),
-        ("BUILDING", "Flood early-warning system for the Kelani River basin"),
+        ("BUILDING", "Personal projects"),
         ("BEYOND", "Club leadership · Sports"),
     ],
 }
+
+# ------------------------------------------------------------ your projects
+# (file name, title, description, tech stack). Each card links to its repo in README.md.
+PROJECTS = [
+    ("flood", "Flood Prediction Model",
+     "Flood early-warning system for Sri Lanka's Kelani River basin. Work in progress: building the training data.",
+     ["Python", "pandas", "pdfplumber", "BeautifulSoup", "NASA IMERG"]),
+    ("url", "Malicious URL Detection",
+     "Classifies URLs as phishing, benign, defacement or malware using a soft-voting ensemble.",
+     ["Python", "scikit-learn", "XGBoost", "pandas", "Jupyter"]),
+    ("camread", "CamRead",
+     "Reads hand gestures from your webcam in real time and replies with animated GIFs.",
+     ["Python", "OpenCV", "MediaPipe", "NumPy", "Tkinter"]),
+    ("cashease", "CashEase",
+     "Offline desktop app for tracking weekly spending, with low-budget alerts and local storage.",
+     ["Python", "Tkinter", "pandas", "Pillow"]),
+]
+
+# Shown under the language bars when none of your scanned code uses them.
+# This is your own list, not a measurement, so it gets no percentage.
+ALSO_USED = ["Java", "JavaScript", "TypeScript", "Shell", "HTML", "CSS", "SQL"]
 
 # Languages counted from file extensions. Notebooks count their code cells only.
 EXTENSIONS = {
     ".py": "Python", ".ipynb": "Python", ".java": "Java", ".js": "JavaScript",
     ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript", ".html": "HTML",
-    ".css": "CSS", ".sh": "Shell", ".go": "Go", ".sql": "SQL",
+    ".css": "CSS", ".sh": "Shell", ".go": "Go", ".sql": "SQL", ".c": "C", ".h": "C",
+    ".cpp": "C++", ".hpp": "C++", ".cs": "C#", ".php": "PHP", ".kt": "Kotlin",
+    ".swift": "Swift", ".dart": "Dart", ".rs": "Rust", ".rb": "Ruby", ".r": "R",
 }
 SKIP_DIRS = {"node_modules", "venv", ".venv", "dist", "build", "target", "vendor"}
 
@@ -74,7 +99,7 @@ def code_size(path):
 
 def scan(repo_dirs, public_repos, followers, today):
     """Summarise cloned repositories. repo_dirs maps repository name -> path."""
-    sizes, primary, days, months = {}, {}, set(), {}
+    sizes, in_repos, days, months = {}, {}, set(), {}
     total = this_year = projects = 0
     for name, repo in repo_dirs.items():
         # Commits written by the account owner; bot commits are left out.
@@ -99,9 +124,7 @@ def scan(repo_dirs, public_repos, followers, today):
                 own[lang] = own.get(lang, 0) + code_size(f)
         for lang, n in own.items():
             sizes[lang] = sizes.get(lang, 0) + n
-        if own:
-            top = max(own, key=own.get)
-            primary[top] = primary.get(top, 0) + 1
+            in_repos[lang] = in_repos.get(lang, 0) + 1
     window = []
     y, m = today.year, today.month
     for _ in range(12):
@@ -111,15 +134,27 @@ def scan(repo_dirs, public_repos, followers, today):
         "updated": today.isoformat(), "public_repos": public_repos, "followers": followers,
         "scanned_repos": len(repo_dirs), "projects": projects, "commits_total": total,
         "commits_year": this_year, "active_days_year": len(days),
-        "months": window[::-1], "language_bytes": sizes, "primary_languages": primary,
+        "months": window[::-1], "language_bytes": sizes, "repo_languages": in_repos,
     }
 
 
 def refresh():
+    # PROFILE_TOKEN (optional) also counts your private repositories. Only the
+    # totals end up in the graphics: no repository names or code.
+    private = os.environ.get("PROFILE_TOKEN")
+    if private:
+        os.environ["GITHUB_TOKEN"] = private
+        listing = "/user/repos?affiliation=owner&visibility=all"
+        basic = base64.b64encode(f"x-access-token:{private}".encode()).decode()
+        # Passed through the environment so the token never appears in a command or URL.
+        os.environ.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
+                          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic " + basic)
+    else:
+        listing = f"/users/{USER}/repos?type=owner"
     user = api(f"/users/{urllib.parse.quote(USER)}")
     repos, page = [], 1
     while True:
-        batch = api(f"/users/{USER}/repos?type=owner&per_page=100&page={page}")
+        batch = api(f"{listing}&per_page=100&page={page}")
         repos += batch
         if len(batch) < 100:
             break
@@ -127,7 +162,7 @@ def refresh():
     with tempfile.TemporaryDirectory() as tmp:
         dirs = {}
         for r in repos:
-            if r["fork"] or r["private"] or r["size"] == 0:
+            if r["fork"] or (r["private"] and not private) or r["size"] == 0:
                 continue
             dest = pathlib.Path(tmp) / r["name"]
             subprocess.run(["git", "clone", "--quiet", r["clone_url"], str(dest)], check=True)
@@ -172,9 +207,20 @@ def section(num, title, ink):
     start = 150 + len(title) * 15
     body = (f'<text x="48" y="68" font-size="52" opacity=".18">{num}</text>'
             + text(128, 58, title, 14, 6)
-            + text(952, 58, f"~/{num}-{title.lower().replace(' ', '-')}", 11, 2, "end")
             + f'<line class="draw" x1="{start}" y1="53" x2="790" y2="53" stroke="var(--ink)"/>')
     return svg(1000, 92, f"Section {num}: {title}", body, ink)
+
+
+def project(title, description, tools):
+    # Always a black box with a thin white outline, in both GitHub themes.
+    o = ['<rect x=".5" y=".5" width="419" height="179" rx="18" fill="#000000" stroke="#ffffff" stroke-width="1"/>',
+         text(24, 44, title, 20, extra='font-weight="700"')]
+    for i, row in enumerate(textwrap.wrap(description, 46)):
+        o.append(text(24, 76 + i * 20, row, 13, extra='opacity=".82"'))
+    o.append(line(24, 136, 396, 136, .2))
+    o.append(text(24, 159, " · ".join(tools), 10.5, extra='opacity=".65"'))
+    label = f"{title}: {description} Built with {', '.join(tools)}."
+    return svg(420, 180, label, "".join(o), "#ffffff")
 
 
 def whoami(ink):
@@ -228,13 +274,23 @@ def telemetry(d, ink):
     first, last = (dt.date.fromisoformat(months[i][0] + "-01").strftime("%b %Y") for i in (0, -1))
     o.append(text(392, 308, f"{first} → {last}".upper(), 10, 1.5))
 
+    also = [n.lower() for n in ALSO_USED if n not in d["language_bytes"]]
+    height = 330
+    if also:
+        height = 372
+        o += [line(48, 332, 952, 332, .35), text(48, 356, "ALSO IN MY TOOLKIT", 10, 1.5),
+              text(210, 356, " · ".join(also), 11)]
+
     counters = [(d["public_repos"], "REPOSITORIES"), (d["commits_total"], "COMMITS"),
                 (d["active_days_year"], f"ACTIVE DAYS IN {d['updated'][:4]}"),
-                (len(d["language_bytes"]), "LANGUAGES IN USE")]
+                (len(d["language_bytes"]), "LANGUAGES IN CODE")]
     for i, (n, label) in enumerate(counters):
         y = 118 + i * 60
         o.append(f'<g class="rise" {delay(i + 4)}>{text(720, y, n, 40)}{text(800, y - 6, label, 10, 1)}</g>')
-    return svg(1000, 330, "Development telemetry: " + ", ".join(f"{n} {l.lower()}" for n, l in counters),
+    label = ", ".join(f"{n} {l.lower()}" for n, l in counters)
+    if also:
+        label += ". Also in my toolkit: " + ", ".join(also)
+    return svg(1000, height, "Development telemetry: " + label,
                "".join(o), ink)
 
 
@@ -250,7 +306,7 @@ def github_stats(d, ink):
     for i, (k, v) in enumerate(rows):
         y = 110 + i * 36
         o.append(f'<g class="rise" {delay(i + 1)}>{text(52, y, k, 11, 1)}{text(452, y, v, 13, anchor="end")}</g>')
-    langs = shares(d["primary_languages"], 5)
+    langs = shares(d.get("repo_languages", d.get("primary_languages", {})), 5)
     top = max((v for _, v in langs), default=1) or 1
     for i, (name, v) in enumerate(langs):
         y = 105 + i * 36
@@ -258,7 +314,7 @@ def github_stats(d, ink):
         o.append(f'<rect x="660" y="{y - 11}" width="250" height="12" {box}/>')
         o.append(f'<rect class="grow" x="660" y="{y - 11}" width="{250 * v / top:.0f}" height="12" fill="var(--ink)" {delay(i + 1)}/>')
         o.append(text(948, y, v, 12, anchor="end"))
-    return svg(1000, 310, "GitHub statistics and primary language of each project", "".join(o), ink)
+    return svg(1000, 310, "GitHub statistics and number of projects using each language", "".join(o), ink)
 
 
 def stack(ink, paper):
@@ -285,12 +341,17 @@ def stack(ink, paper):
 
 
 def draw(d):
+    cards = ROOT / "assets" / "projects"
+    cards.mkdir(parents=True, exist_ok=True)
+    for slug, *card in PROJECTS:
+        (cards / f"{slug}.svg").write_text(project(*card), encoding="utf-8")
     for sub, (ink, paper) in THEMES.items():
         out = ROOT / "assets" / sub
         out.mkdir(parents=True, exist_ok=True)
         files = {
             "s01": section("01", "WHOAMI", ink), "s02": section("02", "STACK", ink),
-            "s03": section("03", "TELEMETRY", ink), "whoami": whoami(ink), "stack": stack(ink, paper),
+            "s03": section("03", "PROJECTS", ink),
+            "s04": section("04", "TELEMETRY", ink), "whoami": whoami(ink), "stack": stack(ink, paper),
             "telemetry": telemetry(d, ink), "github-stats": github_stats(d, ink),
         }
         for name, content in files.items():
