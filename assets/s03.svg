@@ -11,9 +11,5 @@ text{font-family:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberat
 
 @media (prefers-reduced-motion:reduce){.rise,.grow,.draw,.marquee{animation:none}.rise{opacity:1}.grow{transform:scaleX(1)}.draw{stroke-dashoffset:0}}
 </style>
-<<<<<<< HEAD
 <text x="48" y="68" font-size="52" opacity=".18">03</text><text x="128" y="58" font-size="14" letter-spacing="6" text-anchor="start" class="" >PROJECTS</text><line class="draw" x1="270" y1="53" x2="790" y2="53" stroke="var(--ink)"/>
-=======
-<text x="48" y="68" font-size="52" opacity=".18">03</text><text x="128" y="58" font-size="14" letter-spacing="6" text-anchor="start" class="" >TELEMETRY</text><text x="952" y="58" font-size="11" letter-spacing="2" text-anchor="end" class="" ></text><line class="draw" x1="285" y1="53" x2="790" y2="53" stroke="var(--ink)"/>
->>>>>>> 4d7211fc3f7ab8298cb41c3ad6b8ef677f64ac52
 </svg>
