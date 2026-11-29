@@ -11,5 +11,5 @@ text{font-family:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberat
 
 @media (prefers-reduced-motion:reduce){.rise,.grow,.draw,.marquee{animation:none}.rise{opacity:1}.grow{transform:scaleX(1)}.draw{stroke-dashoffset:0}}
 </style>
-<text x="48" y="68" font-size="52" opacity=".18">02</text><text x="128" y="58" font-size="14" letter-spacing="6" text-anchor="start" class="" >STACK</text><text x="952" y="58" font-size="11" letter-spacing="2" text-anchor="end" class="" >~/02-stack</text><line class="draw" x1="225" y1="53" x2="790" y2="53" stroke="var(--ink)"/>
+<text x="48" y="68" font-size="52" opacity=".18">02</text><text x="128" y="58" font-size="14" letter-spacing="6" text-anchor="start" class="" >STACK</text><text x="952" y="58" font-size="11" letter-spacing="2" text-anchor="end" class="" ></text><line class="draw" x1="225" y1="53" x2="790" y2="53" stroke="var(--ink)"/>
 </svg>
