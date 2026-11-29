@@ -211,16 +211,16 @@ def section(num, title, ink):
     return svg(1000, 92, f"Section {num}: {title}", body, ink)
 
 
-def project(title, description, tools):
-    # Always a black box with a thin white outline, in both GitHub themes.
-    o = ['<rect x=".5" y=".5" width="419" height="179" rx="18" fill="#000000" stroke="#ffffff" stroke-width="1"/>',
+def project(title, description, tools, ink):
+    # Same box style as the technology tiles in the stack strip.
+    o = ['<rect x=".5" y=".5" width="419" height="179" rx="16" stroke="var(--ink)" stroke-opacity=".25" fill="var(--ink)" fill-opacity=".04"/>',
          text(24, 44, title, 20, extra='font-weight="700"')]
     for i, row in enumerate(textwrap.wrap(description, 46)):
         o.append(text(24, 76 + i * 20, row, 13, extra='opacity=".82"'))
     o.append(line(24, 136, 396, 136, .2))
     o.append(text(24, 159, " · ".join(tools), 10.5, extra='opacity=".65"'))
     label = f"{title}: {description} Built with {', '.join(tools)}."
-    return svg(420, 180, label, "".join(o), "#ffffff")
+    return svg(420, 180, label, "".join(o), ink)
 
 
 def whoami(ink):
@@ -341,10 +341,6 @@ def stack(ink, paper):
 
 
 def draw(d):
-    cards = ROOT / "assets" / "projects"
-    cards.mkdir(parents=True, exist_ok=True)
-    for slug, *card in PROJECTS:
-        (cards / f"{slug}.svg").write_text(project(*card), encoding="utf-8")
     for sub, (ink, paper) in THEMES.items():
         out = ROOT / "assets" / sub
         out.mkdir(parents=True, exist_ok=True)
@@ -356,6 +352,9 @@ def draw(d):
         }
         for name, content in files.items():
             (out / f"{name}.svg").write_text(content, encoding="utf-8")
+        (out / "projects").mkdir(exist_ok=True)
+        for slug, *card in PROJECTS:
+            (out / "projects" / f"{slug}.svg").write_text(project(*card, ink), encoding="utf-8")
 
 
 if __name__ == "__main__":
