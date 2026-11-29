@@ -1,0 +1,15 @@
+<svg viewBox="0 0 1000 208" width="1000" height="208" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="second-year Software Engineering undergraduate at the University of Westminster. based in Colombo, Sri Lanka. FOCUS: Cyber Security · Data Science &amp; ML · Web Development · UI/UX Design. BUILDING: Flood early-warning system for the Kelani River basin. BEYOND: Club leadership · Sports.">
+<style>
+:root{--ink:#ffffff}
+text{font-family:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;fill:var(--ink)}
+.rise{opacity:0;animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.grow{transform:scaleX(0);transform-box:fill-box;transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+.draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.2s cubic-bezier(.6,0,.2,1) .4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){.rise,.grow,.draw,.marquee{animation:none}.rise{opacity:1}.grow{transform:scaleX(1)}.draw{stroke-dashoffset:0}}
+</style>
+<text x="48" y="32" font-size="16" letter-spacing="0" text-anchor="start" class="rise" style="animation-delay:0.12s">second-year Software Engineering undergraduate at the University of Westminster.</text><text x="48" y="60" font-size="16" letter-spacing="0" text-anchor="start" class="rise" style="animation-delay:0.24s">based in Colombo, Sri Lanka.</text><line x1="48" y1="88" x2="952" y2="88" stroke="var(--ink)" opacity="0.35"/><g class="rise" style="animation-delay:0.36s"><text x="48" y="120" font-size="11" letter-spacing="2.5" text-anchor="start" class="" >FOCUS</text><text x="154" y="120" font-size="15" letter-spacing="0" text-anchor="start" class="" >Cyber Security · Data Science &amp; ML · Web Development · UI/UX Design</text></g><g class="rise" style="animation-delay:0.48s"><text x="48" y="154" font-size="11" letter-spacing="2.5" text-anchor="start" class="" >BUILDING</text><text x="154" y="154" font-size="15" letter-spacing="0" text-anchor="start" class="" >Flood early-warning system for the Kelani River basin</text></g><g class="rise" style="animation-delay:0.60s"><text x="48" y="188" font-size="11" letter-spacing="2.5" text-anchor="start" class="" >BEYOND</text><text x="154" y="188" font-size="15" letter-spacing="0" text-anchor="start" class="" >Club leadership · Sports</text></g>
+</svg>
