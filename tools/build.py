@@ -31,7 +31,7 @@ DETAILS = {
         "based in Colombo, Sri Lanka.",
     ],
     "rows": [
-        ("FOCUS", "Cyber Security · Data Science & ML · Web Development · UI/UX Design"),
+        ("FOCUS", "Cyber Security · AI/ML · Web Development · UI/UX Design"),
         ("BUILDING", "Personal projects"),
         ("BEYOND", "Club leadership · Sports"),
     ],
@@ -69,7 +69,7 @@ EXTENSIONS = {
 SKIP_DIRS = {"node_modules", "venv", ".venv", "dist", "build", "target", "vendor"}
 
 THEMES = {"": ("#000000", "#ffffff"), "dark": ("#ffffff", "#0d1117")}
-MONO = 'ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
+MONO = 'ui-monospace,"Arial","SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
 
 
 # ------------------------------------------------------------ data
