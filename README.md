@@ -1,5 +1,3 @@
-<a id="top"></a>
-
 <div align="center">
 
 <!-- Header: replace assets/header.png with your own image (recommended 1280x320) -->
@@ -19,11 +17,11 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/s03.svg"/><img src="assets/s03.svg" width="100%" alt="03 projects"/></picture>
 
 <p align="center">
-<a href="https://github.com/Rajindu-Amithirigala/Flood_Prediction_Model"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects/flood.svg"/><img src="assets/projects/flood.svg" width="42%" alt="Flood Prediction Model: Flood early-warning system for Sri Lanka's Kelani River basin. Work in progress: building the training data. Built with Python, pandas, pdfplumber, BeautifulSoup, NASA IMERG."/></picture></a>
+<a href="https://github.com/Rajindu-Amithirigala/Flood_Prediction_Model"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects/flood.svg"/><img src="assets/projects/flood.svg" width="42%" alt="Flood Prediction Model: Flood early-warning system for Sri Lanka's Kelani River basin. Work in progress: building the training data. Built with Python, pandas, pdfplumber, BeautifulSoup, NASA IMERG."/></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="https://github.com/Rajindu-Amithirigala/Malicious_URL_Detection_Model"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects/url.svg"/><img src="assets/projects/url.svg" width="42%" alt="Malicious URL Detection: Classifies URLs as phishing, benign, defacement or malware using a soft-voting ensemble. Built with Python, scikit-learn, XGBoost, pandas, Jupyter."/></picture></a>
 </p>
 <p align="center">
-<a href="https://github.com/Rajindu-Amithirigala/CamRead-Hand_gesture_recognition"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects/camread.svg"/><img src="assets/projects/camread.svg" width="42%" alt="CamRead: Reads hand gestures from your webcam in real time and replies with animated GIFs. Built with Python, OpenCV, MediaPipe, NumPy, Tkinter."/></picture></a>
+<a href="https://github.com/Rajindu-Amithirigala/CamRead-Hand_gesture_recognition"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects/camread.svg"/><img src="assets/projects/camread.svg" width="42%" alt="CamRead: Reads hand gestures from your webcam in real time and replies with animated GIFs. Built with Python, OpenCV, MediaPipe, NumPy, Tkinter."/></picture></a>&nbsp;&nbsp;&nbsp;
 <a href="https://github.com/Rajindu-Amithirigala/CashEase-Cash_Management_Application"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects/cashease.svg"/><img src="assets/projects/cashease.svg" width="42%" alt="CashEase: Offline desktop app for tracking weekly spending, with low-budget alerts and local storage. Built with Python, Tkinter, pandas, Pillow."/></picture></a>
 </p>
 
@@ -38,16 +36,8 @@
 
 </div>
 
-<!-- Divider and back-to-top button -->
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/divider.svg"/><img src="assets/divider.svg" width="100%" alt=""/></picture>
-
-<p align="center">
-<a href="#top"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/back-to-top.svg"/><img src="assets/back-to-top.svg" width="180" alt="Back to top"/></picture></a>
-</p>
-
-<br/>
-
 <div>
+
 <img src="assets/footer.png" width="100%" alt="Rajindu Amithirigala"/>
 </div>
 
