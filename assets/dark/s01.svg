@@ -1,7 +1,8 @@
 <svg viewBox="0 0 1000 92" width="1000" height="92" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Section 01: WHOAMI">
 <style>
 :root{--ink:#ffffff}
-text{font-family:ui-monospace,"Arial","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;fill:var(--ink)}
+.head{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif}
+text{font-family:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;fill:var(--ink)}
 .rise{opacity:0;animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .grow{transform:scaleX(0);transform-box:fill-box;transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) forwards}
@@ -11,5 +12,5 @@ text{font-family:ui-monospace,"Arial","SF Mono",Menlo,Consolas,"Liberation Mono"
 
 @media (prefers-reduced-motion:reduce){.rise,.grow,.draw,.marquee{animation:none}.rise{opacity:1}.grow{transform:scaleX(1)}.draw{stroke-dashoffset:0}}
 </style>
-<text x="48" y="68" font-size="52" opacity=".18">01</text><text x="128" y="58" font-size="14" letter-spacing="6" text-anchor="start" class="" >WHOAMI</text><line class="draw" x1="240" y1="53" x2="790" y2="53" stroke="var(--ink)"/>
+<text class="head" x="48" y="68" font-size="52" opacity=".18">01</text><text x="128" y="58" font-size="14" letter-spacing="6" text-anchor="start" class="head" >WHOAMI</text><line class="draw" x1="240" y1="53" x2="790" y2="53" stroke="var(--ink)"/>
 </svg>

@@ -69,7 +69,8 @@ EXTENSIONS = {
 SKIP_DIRS = {"node_modules", "venv", ".venv", "dist", "build", "target", "vendor"}
 
 THEMES = {"": ("#000000", "#ffffff"), "dark": ("#ffffff", "#0d1117")}
-MONO = 'ui-monospace,"Arial","SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
+HEAD = 'Arial,"Helvetica Neue",Helvetica,sans-serif'
+MONO = 'ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
 
 
 # ------------------------------------------------------------ data
@@ -184,6 +185,7 @@ def svg(w, h, label, body, ink, css=""):
     return f'''<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{escape(label)}">
 <style>
 :root{{--ink:{ink}}}
+.head{{font-family:{HEAD}}}
 text{{font-family:{MONO};fill:var(--ink)}}
 .rise{{opacity:0;animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}}
 @keyframes rise{{from{{opacity:0;transform:translateY(8px)}}to{{opacity:1;transform:translateY(0)}}}}
@@ -205,8 +207,8 @@ def delay(i, step=.12):
 
 def section(num, title, ink):
     start = 150 + len(title) * 15
-    body = (f'<text x="48" y="68" font-size="52" opacity=".18">{num}</text>'
-            + text(128, 58, title, 14, 6)
+    body = (f'<text class="head" x="48" y="68" font-size="52" opacity=".18">{num}</text>'
+            + text(128, 58, title, 14, 6, cls="head")
             + f'<line class="draw" x1="{start}" y1="53" x2="790" y2="53" stroke="var(--ink)"/>')
     return svg(1000, 92, f"Section {num}: {title}", body, ink)
 

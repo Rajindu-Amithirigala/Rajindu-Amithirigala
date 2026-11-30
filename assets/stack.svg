@@ -1,7 +1,8 @@
 <svg viewBox="0 0 1000 134" width="1000" height="134" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tech stack: Python, Java, Bash, HTML5, CSS3, JavaScript, TypeScript, React, Node.js, Pandas, NumPy, Matplotlib, Scikit-learn, Joblib, Jupyter, Colab, MySQL, MariaDB, SQL, Git, Linux, Figma, Photoshop">
 <style>
 :root{--ink:#000000}
-text{font-family:ui-monospace,"Arial","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;fill:var(--ink)}
+.head{font-family:Arial,"Helvetica Neue",Helvetica,sans-serif}
+text{font-family:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;fill:var(--ink)}
 .rise{opacity:0;animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .grow{transform:scaleX(0);transform-box:fill-box;transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) forwards}
