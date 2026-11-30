@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <div align="center">
 
 <!-- Header: replace assets/header.png with your own image (recommended 1280x320) -->
@@ -36,8 +38,16 @@
 
 </div>
 
-<div>
+<!-- Divider and back-to-top button -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/divider.svg"/><img src="assets/divider.svg" width="100%" alt=""/></picture>
 
+<p align="center">
+<a href="#top"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/back-to-top.svg"/><img src="assets/back-to-top.svg" width="180" alt="Back to top"/></picture></a>
+</p>
+
+<br/>
+
+<div>
 <img src="assets/footer.png" width="100%" alt="Rajindu Amithirigala"/>
 </div>
 
