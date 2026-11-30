@@ -1,11 +1,11 @@
 {
  "updated": "2026-11-30",
- "public_repos": 6,
+ "public_repos": 7,
  "followers": 10,
  "scanned_repos": 6,
  "projects": 5,
- "commits_total": 99,
- "commits_year": 85,
+ "commits_total": 102,
+ "commits_year": 88,
  "active_days_year": 26,
  "months": [
   [
@@ -54,7 +54,7 @@
   ],
   [
    "2026-11",
-   22
+   25
   ]
  ],
  "language_bytes": {
