@@ -216,7 +216,7 @@ def section(num, title, ink):
 def project(title, description, tools, ink):
     # Same box style as the technology tiles in the stack strip.
     o = ['<rect x=".5" y=".5" width="419" height="179" rx="16" stroke="var(--ink)" stroke-opacity=".25" fill="var(--ink)" fill-opacity=".04"/>',
-         text(24, 44, title, 20, extra='font-weight="700"')]
+          text(24, 44, title, 20, cls="mono", extra='font-weight="700"')]
     for i, row in enumerate(textwrap.wrap(description, 46)):
         o.append(text(24, 76 + i * 20, row, 13, extra='opacity=".82"'))
     o.append(line(24, 136, 396, 136, .2))
