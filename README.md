@@ -1,3 +1,5 @@
+<a id="top"></a>
+
 <div align="center">
 
 <!-- Header: replace assets/header.png with your own image (recommended 1280x320) -->
@@ -35,6 +37,15 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="https://streak-stats.demolab.com?user=rajindu-amithirigala&hide_border=true&background=00000000&ring=ffffff&fire=ffffff&currStreakNum=ffffff&sideNums=ffffff&currStreakLabel=ffffff&sideLabels=ffffff&dates=ffffff&stroke=ffffff"/><img src="https://streak-stats.demolab.com?user=rajindu-amithirigala&hide_border=true&background=00000000&ring=000000&fire=000000&currStreakNum=000000&sideNums=000000&currStreakLabel=000000&sideLabels=000000&dates=000000&stroke=000000" alt="GitHub streak"/></picture>
 
 </div>
+
+<!-- Divider and back-to-top button -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/divider.svg"/><img src="assets/divider.svg" width="100%" alt=""/></picture>
+
+<p align="center">
+<a href="#top"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/back-to-top.svg"/><img src="assets/back-to-top.svg" width="180" alt="Back to top"/></picture></a>
+</p>
+
+<br/>
 
 <div>
 <img src="assets/footer.png" width="100%" alt="Rajindu Amithirigala"/>
