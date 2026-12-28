@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the profile graphics in assets/ (light) and assets/dark/.
+"""Draws the profile graphics in assets/ on the paper scroll.
 
     python tools/build.py            redraw from tools/data.json
     python tools/build.py --refresh  fetch fresh GitHub data first (used by the workflow)
@@ -68,9 +68,6 @@ EXTENSIONS = {
 }
 SKIP_DIRS = {"node_modules", "venv", ".venv", "dist", "build", "target", "vendor"}
 
-THEMES = {"": ("#000000", "#ffffff"), "dark": ("#ffffff", "#0d1117")}
-HEAD = 'Arial,"Helvetica Neue",Helvetica,sans-serif'
-MONO = 'ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace'
 
 
 # ------------------------------------------------------------ data
@@ -171,22 +168,73 @@ def refresh():
         return scan(dirs, user["public_repos"], user["followers"], dt.date.today())
 
 
+# ------------------------------------------------------------ the scroll
+# The README is one tall scroll, 1000 units wide, cut into slices that README.md
+# stacks without gaps: name -> (x, y, width, height). After changing these, run
+# tools/cut_scroll.py to cut the background again. Keep rows at least 80 tall: on
+# phones a shorter row is lower than a line of text, which opens a gap.
+# The gap between streak-left and streak-right holds the live streak card (832 x 200).
+CARD_GAP = 20
+CARD_ROW = 184 + CARD_GAP
+ROWS = [
+    (112, [("top", 1000)]),
+    (82, [("linkedin", 290), ("instagram", 220), ("links-end", 490)]),
+    (640, [("intro", 1000)]),
+    (CARD_ROW, [("project-flood", 500), ("project-url", 500)]),
+    (CARD_ROW, [("project-camread", 500), ("project-cashease", 500)]),
+    (802, [("telemetry", 1000)]),
+    (200, [("streak-left", 84), (None, 832), ("streak-right", 84)]),
+    (400, [("footer", 1000)]),
+]
+SLICES, HEIGHT = {}, 0
+for _h, _row in ROWS:
+    _x = 0
+    for _name, _w in _row:
+        if _name:
+            SLICES[_name] = (_x, HEIGHT, _w, _h)
+        _x += _w
+    HEIGHT += _h
+
+L, R = 84, 916  # left and right edge of the content
+INK, SOFT, FAINT, RED, CARD = "#1e1e1e", "#5f5a54", "#cfc9c0", "#9e3226", "#f8f6ee"
+FONTS = {"head": "sporting-grotesque", "body": "manrope", "mono": "dm-mono"}
+
+
 # ------------------------------------------------------------ drawing
-def text(x, y, s, size=11, spacing=0, anchor="start", cls="", extra=""):
+def text(x, y, s, size=11, spacing=0, anchor="start", cls="mono", fill=INK, extra=""):
     return (f'<text x="{x}" y="{y}" font-size="{size}" letter-spacing="{spacing}" '
-            f'text-anchor="{anchor}" class="{cls}" {extra}>{escape(str(s))}</text>')
+            f'text-anchor="{anchor}" class="{cls}" fill="{fill}" {extra}>{escape(str(s))}</text>')
 
 
-def line(x1, y1, x2, y2, opacity=1):
-    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="var(--ink)" opacity="{opacity}"/>'
+def line(x1, y1, x2, y2, color=FAINT):
+    return f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{color}"/>'
 
 
-def svg(w, h, label, body, ink, css=""):
+def box(x, y, w, h):
+    return f'<rect x="{x + .5}" y="{y + .5}" width="{w - 1}" height="{h - 1}" fill="{CARD}" fill-opacity=".82" stroke="{FAINT}"/>'
+
+
+def move(y, body):
+    return f'<g transform="translate(0 {y})">{body}</g>'
+
+
+def data_uri(path, mime):
+    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
+
+
+def svg(name, label, body="", css=""):
+    """One slice of the scroll with body drawn on it. Fonts and picture are
+    embedded because GitHub blocks SVGs from loading other files."""
+    _, _, w, h = SLICES[name]
+    fonts = "".join(
+        f'@font-face{{font-family:{c};font-weight:200 800;src:url({data_uri(TOOLS / "fonts" / (f + ".woff2"), "font/woff2")}) format("woff2")}}'
+        for c, f in FONTS.items() if f'class="{c}"' in body)
     return f'''<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="{escape(label)}">
 <style>
-:root{{--ink:{ink}}}
-.head{{font-family:{HEAD}}}
-text{{font-family:{MONO};fill:var(--ink)}}
+{fonts}
+.head{{font-family:head,Arial,sans-serif}}
+.body{{font-family:body,Arial,sans-serif;font-weight:500}}
+.mono{{font-family:mono,ui-monospace,Menlo,Consolas,monospace}}
 .rise{{opacity:0;animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}}
 @keyframes rise{{from{{opacity:0;transform:translateY(8px)}}to{{opacity:1;transform:translateY(0)}}}}
 .grow{{transform:scaleX(0);transform-box:fill-box;transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) forwards}}
@@ -196,6 +244,7 @@ text{{font-family:{MONO};fill:var(--ink)}}
 {css}
 @media (prefers-reduced-motion:reduce){{.rise,.grow,.draw,.marquee{{animation:none}}.rise{{opacity:1}}.grow{{transform:scaleX(1)}}.draw{{stroke-dashoffset:0}}}}
 </style>
+<image width="{w}" height="{h}" preserveAspectRatio="none" href="{data_uri(TOOLS / "scroll" / (name + ".webp"), "image/webp")}"/>
 {body}
 </svg>
 '''
@@ -205,38 +254,74 @@ def delay(i, step=.12):
     return f'style="animation-delay:{i * step:.2f}s"'
 
 
-def section(num, title, ink):
-    start = 150 + len(title) * 15
-    body = (f'<text class="head" x="48" y="68" font-size="52" opacity=".18">{num}</text>'
-            + text(128, 58, title, 14, 6, cls="head")
-            + f'<line class="draw" x1="{start}" y1="53" x2="790" y2="53" stroke="var(--ink)"/>')
-    return svg(1000, 92, f"Section {num}: {title}", body, ink)
+def section(num, title, end=R):
+    """Section heading with a brush stroke that draws itself."""
+    start = 172 + len(title) * 20
+    return (text(L, 58, num, 34, cls="head", fill=RED) + text(150, 56, title, 19, 3, cls="head")
+            + f'<path class="draw" d="M{start} 50C{start + 120} 46 {end - 160} 53 {end} 49" stroke="{INK}" stroke-width="2" stroke-linecap="round"/>')
 
 
-def project(title, description, tools, ink):
-    # Same box style as the technology tiles in the stack strip.
-    o = ['<rect x=".5" y=".5" width="419" height="179" rx="16" stroke="var(--ink)" stroke-opacity=".25" fill="var(--ink)" fill-opacity=".04"/>',
-          text(24, 44, title, 20, cls="mono", extra='font-weight="700"')]
-    for i, row in enumerate(textwrap.wrap(description, 46)):
-        o.append(text(24, 76 + i * 20, row, 13, extra='opacity=".82"'))
-    o.append(line(24, 136, 396, 136, .2))
-    o.append(text(24, 159, " · ".join(tools), 10.5, extra='opacity=".65"'))
-    label = f"{title}: {description} Built with {', '.join(tools)}."
-    return svg(420, 180, label, "".join(o), ink)
+def button(x, y, w, label, icon=""):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="42" fill="#0b0b0c"/>{icon}'
+            + text(x + w / 2 + (12 if icon else 0), y + 26, label, 13, 1.5, "middle", fill="#f3f1ec"))
 
 
-def whoami(ink):
-    out, y = [], 32
+def instagram_icon(x, y):
+    return (f'<g transform="translate({x} {y})" stroke="#f3f1ec" stroke-width="1.6"><rect x="1" y="1" width="14" height="14" rx="4"/>'
+            '<circle cx="8" cy="8" r="3.4"/><circle cx="12" cy="4" r=".6" fill="#f3f1ec"/></g>')
+
+
+def project(slug, title, description, tools):
+    x = L if SLICES[f"project-{slug}"][0] == 0 else 12
+    o = [box(x, 0, 404, CARD_ROW - CARD_GAP), text(x + 22, 42, title, 19, cls="head")]
+    for i, row in enumerate(textwrap.wrap(description, 50)):
+        o.append(text(x + 22, 74 + i * 21, row, 14, cls="body", fill=SOFT))
+    o += [line(x + 22, 138, x + 382, 138), text(x + 22, 162, " · ".join(tools), 10.4, fill=RED)]
+    return svg(f"project-{slug}", f"{title}: {description} Built with {', '.join(tools)}.", "".join(o))
+
+
+def whoami():
+    out, y = [], 24
     for i, s in enumerate(DETAILS["lines"]):
-        out.append(text(48, y, s, 16, cls="rise", extra=delay(i + 1)))
-        y += 28
-    out.append(line(48, y, 952, y, .35))
+        out.append(f'<g class="rise" {delay(i + 1)}>{text(L, y, s, 17, cls="body")}</g>')
+        y += 29
+    out.append(line(L, y - 4, 730, y - 4))
     y += 32
     for i, (k, v) in enumerate(DETAILS["rows"]):
-        out.append(f'<g class="rise" {delay(i + 3)}>{text(48, y, k, 11, 2.5)}{text(154, y, v, 15)}</g>')
+        out.append(f'<g class="rise" {delay(i + 3)}>{text(L, y, k, 12, 2.5, fill=RED)}{text(194, y, v, 16, cls="body")}</g>')
         y += 34
+    return "".join(out)
+
+
+def stack(items):
+    step = 112
+    span = step * len(items)
+    tiles = []
+    for copy in range(2):  # drawn twice so the loop has no seam
+        for i, it in enumerate(items):
+            x = L + 24 + copy * span + i * step
+            tiles.append(f'<rect x="{x}" y="20" width="64" height="64" fill="{INK}" fill-opacity=".04" stroke="{FAINT}"/>')
+            if it["path"]:
+                tiles.append(f'<path transform="translate({x + 17} 37) scale(1.25)" fill="{INK}" d="{it["path"]}"/>')
+            else:  # no brand icon available: show initials
+                tiles.append(text(x + 32, 59, it["name"][:3] if it["name"] == "SQL" else it["name"][:2], 20, anchor="middle"))
+            tiles.append(text(x + 32, 110, it["name"], 12, anchor="middle", fill=SOFT))
+    w = R - L
+    body = f'''<defs><linearGradient id="e"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".08" stop-color="#fff"/><stop offset=".92" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="m" maskUnits="userSpaceOnUse" x="{L}" y="0" width="{w}" height="132"><rect x="{L}" width="{w}" height="132" fill="url(#e)"/></mask></defs>
+{box(L, 0, w, 132)}<g mask="url(#m)"><g class="marquee">{"".join(tiles)}</g></g>'''
+    css = (f".marquee{{animation:mq {len(items) * 2}s linear infinite}}"
+           f"@keyframes mq{{from{{transform:translateX(0)}}to{{transform:translateX(-{span}px)}}}}")
+    return body, css
+
+
+def intro():
+    items = json.loads((TOOLS / "icons.json").read_text(encoding="utf-8"))
+    strip, css = stack(items)
+    body = (section("01", "WHOAMI", 700) + move(96, whoami()) + move(292, section("02", "STACK"))
+            + move(384, strip) + move(536, section("03", "PROJECTS")))
     label = " ".join(DETAILS["lines"] + [f"{k}: {v}." for k, v in DETAILS["rows"]])
-    return svg(1000, y - 14, label, "".join(out), ink)
+    return svg("intro", label + " Tech stack: " + ", ".join(i["name"] for i in items), body, css)
 
 
 def shares(counts, limit):
@@ -246,117 +331,90 @@ def shares(counts, limit):
     return ranked
 
 
-def telemetry(d, ink):
-    o = [line(48, 40, 952, 40), text(48, 28, "TELEMETRY — WHAT THE HANDS ARE DOING", 11, 3.5),
-         text(952, 28, f"UPDATED {d['updated']}", 11, 2, "end"),
-         line(360, 64, 360, 312, .35), line(688, 64, 688, 312, .35),
-         text(48, 78, "LANGUAGE DISTRIBUTION · BY SIZE", 10, 1.5)]
+def telemetry(d):
+    o = [line(L, 40, R, 40, INK), text(L, 28, "TELEMETRY — WHAT THE HANDS ARE DOING", 12, 2.5),
+         text(R, 28, f"UPDATED {d['updated']}", 12, 1.5, "end", fill=RED),
+         line(348, 64, 348, 312), line(676, 64, 676, 312),
+         text(L, 78, "LANGUAGE DISTRIBUTION · BY SIZE", 10.5, .7, fill=SOFT)]
     langs = shares(d["language_bytes"], 6)
     total = sum(v for _, v in langs) or 1
     top = max((v for _, v in langs), default=1) or 1
     for i, (name, v) in enumerate(langs):
-        y, w = 108 + i * 38, max(2, round(220 * v / top))
+        y, w = 108 + i * 36, max(2, round(200 * v / top))
         pct = 100 * v / total
-        o.append(text(48, y, name.lower(), 11))
-        o.append(f'<rect class="grow" x="48" y="{y + 8}" width="{w}" height="6" fill="var(--ink)" {delay(i + 2)}/>')
-        o.append(text(58 + w, y + 15, "<1%" if pct < 1 else f"{pct:.0f}%", 10))
+        o.append(text(L, y, name.lower(), 12.5))
+        o.append(f'<rect class="grow" x="{L}" y="{y + 7}" width="{w}" height="7" fill="{INK}" {delay(i + 2)}/>')
+        o.append(text(L + 8 + w, y + 15, "<1%" if pct < 1 else f"{pct:.0f}%", 11.5, fill=SOFT))
 
-    o.append(text(392, 78, "COMMIT VELOCITY · LAST 12 MONTHS", 10, 1.5))
+    o.append(text(376, 78, "COMMIT VELOCITY · LAST 12 MONTHS", 10.5, .7, fill=SOFT))
     months = d["months"]
     peak = max((n for _, n in months), default=1) or 1
-    pts = [(392 + i * 264 / 11, 260 - 140 * n / peak) for i, (_, n) in enumerate(months)]
-    o.append(line(392, 260, 656, 260))
-    o.append('<polyline class="draw" stroke="var(--ink)" stroke-width="1.5" points="'
+    pts = [(384 + i * 260 / 11, 260 - 140 * n / peak) for i, (_, n) in enumerate(months)]
+    o.append(line(376, 260, 652, 260))
+    o.append(f'<polyline class="draw" stroke="{INK}" stroke-width="2" stroke-linejoin="round" points="'
              + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts) + '"/>')
     for i, ((x, y), (key, n)) in enumerate(zip(pts, months)):
         mon = dt.date.fromisoformat(key + "-01").strftime("%b")
-        o.append(f'<g class="rise" {delay(i + 6)}><circle cx="{x:.1f}" cy="{y:.1f}" r="2.5" fill="var(--ink)"/>'
-                 + (text(f"{x:.1f}", f"{y - 9:.1f}", n, 10, anchor="middle") if n else "")
-                 + text(f"{x:.1f}", 278, mon[0], 9.5, anchor="middle") + "</g>")
+        now = i == len(months) - 1  # the current month is the red sun
+        o.append(f'<g class="rise" {delay(i + 6)}><circle cx="{x:.1f}" cy="{y:.1f}" r="{5 if now else 3}" fill="{RED if now else INK}"/>'
+                 + (text(f"{x:.1f}", f"{y - 11:.1f}", n, 11.5, anchor="middle", fill=RED if now else INK) if n else "")
+                 + text(f"{x:.1f}", 279, mon[0], 11, anchor="middle", fill=SOFT) + "</g>")
     first, last = (dt.date.fromisoformat(months[i][0] + "-01").strftime("%b %Y") for i in (0, -1))
-    o.append(text(392, 308, f"{first} → {last}".upper(), 10, 1.5))
+    o.append(text(376, 308, f"{first} → {last}".upper(), 11, 1.2, fill=SOFT))
 
     also = [n.lower() for n in ALSO_USED if n not in d["language_bytes"]]
-    height = 330
     if also:
-        height = 372
-        o += [line(48, 332, 952, 332, .35), text(48, 356, "ALSO IN MY TOOLKIT", 10, 1.5),
-              text(210, 356, " · ".join(also), 11)]
+        o += [line(L, 332, R, 332), text(L, 358, "ALSO IN MY TOOLKIT", 11, 1.2, fill=SOFT),
+              text(256, 358, " · ".join(also), 12.5)]
 
     counters = [(d["public_repos"], "REPOSITORIES"), (d["commits_total"], "COMMITS"),
                 (d["active_days_year"], f"ACTIVE DAYS IN {d['updated'][:4]}"),
                 (len(d["language_bytes"]), "LANGUAGES IN CODE")]
     for i, (n, label) in enumerate(counters):
         y = 118 + i * 60
-        o.append(f'<g class="rise" {delay(i + 4)}>{text(720, y, n, 40)}{text(800, y - 6, label, 10, 1)}</g>')
+        o.append(f'<g class="rise" {delay(i + 4)}>{text(700, y, n, 32, cls="head")}'
+                 f'{text(700, y + 18, label, 11, .8, fill=SOFT)}</g>')
     label = ", ".join(f"{n} {l.lower()}" for n, l in counters)
     if also:
         label += ". Also in my toolkit: " + ", ".join(also)
-    return svg(1000, height, "Development telemetry: " + label,
-               "".join(o), ink)
+    body = section("04", "TELEMETRY") + move(84, "".join(o)) + move(482, github_stats(d))
+    return svg("telemetry", "Development telemetry: " + label, body)
 
 
-def github_stats(d, ink):
-    box = 'fill="none" stroke="var(--ink)"'
-    o = [f'<rect x="24" y="20" width="456" height="270" rx="2" {box}/>',
-         f'<rect x="520" y="20" width="456" height="270" rx="2" {box}/>',
-         text(52, 58, "GITHUB STATS", 15, 2, extra='font-weight="700"'), line(52, 72, 452, 72),
-         text(548, 58, "LANGUAGES BY REPOSITORY", 15, 2, extra='font-weight="700"'), line(548, 72, 948, 72)]
+def github_stats(d):
+    o = [box(L, 0, 404, 296), box(512, 0, 404, 296),
+         text(108, 40, "GITHUB STATS", 14, 1, cls="head"), line(108, 58, 464, 58, INK),
+         text(536, 40, "LANGUAGES BY REPOSITORY", 14, 1, cls="head"), line(536, 58, 892, 58, INK)]
     year = d["updated"][:4]
     rows = [("PUBLIC REPOSITORIES", d["public_repos"]), (f"{year} COMMITS", d["commits_year"]),
             ("TOTAL COMMITS", d["commits_total"]), ("PROJECTS", d["projects"]), ("FOLLOWERS", d["followers"])]
     for i, (k, v) in enumerate(rows):
-        y = 110 + i * 36
-        o.append(f'<g class="rise" {delay(i + 1)}>{text(52, y, k, 11, 1)}{text(452, y, v, 13, anchor="end")}</g>')
+        y = 96 + i * 41
+        o.append(f'<g class="rise" {delay(i + 1)}>{text(108, y, k, 12.5, 1, fill=SOFT)}{text(464, y, v, 16, anchor="end", cls="head")}</g>')
     langs = shares(d.get("repo_languages", d.get("primary_languages", {})), 5)
     top = max((v for _, v in langs), default=1) or 1
     for i, (name, v) in enumerate(langs):
-        y = 105 + i * 36
-        o.append(text(548, y, name.upper(), 10))
-        o.append(f'<rect x="660" y="{y - 11}" width="250" height="12" {box}/>')
-        o.append(f'<rect class="grow" x="660" y="{y - 11}" width="{250 * v / top:.0f}" height="12" fill="var(--ink)" {delay(i + 1)}/>')
-        o.append(text(948, y, v, 12, anchor="end"))
-    return svg(1000, 310, "GitHub statistics and number of projects using each language", "".join(o), ink)
-
-
-def stack(ink, paper):
-    items = json.loads((TOOLS / "icons.json").read_text(encoding="utf-8"))
-    step = 112
-    span = step * len(items)
-    tiles = []
-    for copy in range(2):  # drawn twice so the loop has no seam
-        for i, it in enumerate(items):
-            x = 24 + copy * span + i * step
-            tiles.append(f'<rect x="{x}" y="22" width="64" height="64" rx="16" stroke="var(--ink)" stroke-opacity=".25" fill="var(--ink)" fill-opacity=".04"/>')
-            if it["path"]:
-                tiles.append(f'<path transform="translate({x + 17} 39) scale(1.25)" fill="var(--ink)" d="{it["path"]}"/>')
-            else:  # no brand icon available: show initials
-                tiles.append(text(x + 32, 61, it["name"][:3] if it["name"] == "SQL" else it["name"][:2], 20, anchor="middle", extra='font-weight="700"'))
-            tiles.append(text(x + 32, 112, it["name"], 11, anchor="middle"))
-    body = f'''<defs><clipPath id="c"><rect x="1" y="1" width="998" height="132" rx="18"/></clipPath>
-<linearGradient id="e" x1="0" x2="1"><stop offset="0" stop-color="{paper}"/><stop offset=".08" stop-color="{paper}" stop-opacity="0"/><stop offset=".92" stop-color="{paper}" stop-opacity="0"/><stop offset="1" stop-color="{paper}"/></linearGradient></defs>
-<g clip-path="url(#c)"><rect width="1000" height="134" fill="{paper}"/><g class="marquee">{"".join(tiles)}</g><rect width="1000" height="134" fill="url(#e)"/></g>
-<rect x=".5" y=".5" width="999" height="133" rx="18" stroke="var(--ink)" stroke-opacity=".25"/>'''
-    css = (f".marquee{{animation:mq {len(items) * 2}s linear infinite}}"
-           f"@keyframes mq{{from{{transform:translateX(0)}}to{{transform:translateX(-{span}px)}}}}")
-    return svg(1000, 134, "Tech stack: " + ", ".join(i["name"] for i in items), body, ink, css)
+        y = 96 + i * 41
+        o.append(text(536, y, name.upper(), 12.5, fill=SOFT))
+        o.append(f'<rect x="650" y="{y - 10}" width="206" height="10" fill="{INK}" fill-opacity=".08"/>')
+        o.append(f'<rect class="grow" x="650" y="{y - 10}" width="{206 * v / top:.0f}" height="10" fill="{INK}" {delay(i + 1)}/>')
+        o.append(text(892, y, v, 16, anchor="end", cls="head"))
+    return "".join(o)
 
 
 def draw(d):
-    for sub, (ink, paper) in THEMES.items():
-        out = ROOT / "assets" / sub
-        out.mkdir(parents=True, exist_ok=True)
-        files = {
-            "s01": section("01", "WHOAMI", ink), "s02": section("02", "STACK", ink),
-            "s03": section("03", "PROJECTS", ink),
-            "s04": section("04", "TELEMETRY", ink), "whoami": whoami(ink), "stack": stack(ink, paper),
-            "telemetry": telemetry(d, ink), "github-stats": github_stats(d, ink),
-        }
-        for name, content in files.items():
-            (out / f"{name}.svg").write_text(content, encoding="utf-8")
-        (out / "projects").mkdir(exist_ok=True)
-        for slug, *card in PROJECTS:
-            (out / "projects" / f"{slug}.svg").write_text(project(*card, ink), encoding="utf-8")
+    files = {
+        "top": svg("top", ""), "links-end": svg("links-end", ""),
+        "linkedin": svg("linkedin", "LinkedIn", button(L, 28, 190, "LINKEDIN")),
+        "instagram": svg("instagram", "Instagram", button(0, 28, 200, "INSTAGRAM", instagram_icon(28, 41))),
+        "intro": intro(), "telemetry": telemetry(d),
+        "streak-left": svg("streak-left", ""), "streak-right": svg("streak-right", ""),
+        "footer": svg("footer", "Back to top", line(L, 40, 730, 40) + button(400, 128, 200, "↑ BACK TO TOP")),
+    }
+    for slug, *card in PROJECTS:
+        files[f"project-{slug}"] = project(slug, *card)
+    for name, content in files.items():
+        (ROOT / "assets" / f"{name}.svg").write_text(content, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
