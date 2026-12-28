@@ -1,17 +1,13 @@
 {
- "updated": "2026-11-30",
- "public_repos": 6,
- "followers": 10,
- "scanned_repos": 6,
- "projects": 5,
- "commits_total": 99,
- "commits_year": 85,
- "active_days_year": 26,
+ "updated": "2026-12-28",
+ "public_repos": 9,
+ "followers": 11,
+ "scanned_repos": 7,
+ "projects": 6,
+ "commits_total": 215,
+ "commits_year": 201,
+ "active_days_year": 41,
  "months": [
-  [
-   "2025-12",
-   0
-  ],
   [
    "2026-01",
    0
@@ -54,15 +50,27 @@
   ],
   [
    "2026-11",
-   22
+   25
+  ],
+  [
+   "2026-12",
+   113
   ]
  ],
  "language_bytes": {
-  "Python": 65145,
+  "Python": 224129,
+  "JavaScript": 395,
+  "CSS": 197394,
+  "HTML": 1720,
+  "TypeScript": 474441,
   "Java": 10576
  },
  "repo_languages": {
   "Python": 4,
+  "JavaScript": 1,
+  "CSS": 3,
+  "HTML": 1,
+  "TypeScript": 3,
   "Java": 1
  }
 }

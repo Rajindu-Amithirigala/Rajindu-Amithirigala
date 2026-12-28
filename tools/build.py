@@ -356,8 +356,9 @@ def telemetry(d):
     for i, ((x, y), (key, n)) in enumerate(zip(pts, months)):
         mon = dt.date.fromisoformat(key + "-01").strftime("%b")
         now = i == len(months) - 1  # the current month is the red sun
+        shift = 8 if not now and y - pts[i + 1][1] > 30 else 0  # clear a steep line
         o.append(f'<g class="rise" {delay(i + 6)}><circle cx="{x:.1f}" cy="{y:.1f}" r="{5 if now else 3}" fill="{RED if now else INK}"/>'
-                 + (text(f"{x:.1f}", f"{y - 11:.1f}", n, 11.5, anchor="middle", fill=RED if now else INK) if n else "")
+                 + (text(f"{x - shift:.1f}", f"{y - 11:.1f}", n, 11.5, anchor="middle", fill=RED if now else INK) if n else "")
                  + text(f"{x:.1f}", 279, mon[0], 11, anchor="middle", fill=SOFT) + "</g>")
     first, last = (dt.date.fromisoformat(months[i][0] + "-01").strftime("%b %Y") for i in (0, -1))
     o.append(text(376, 308, f"{first} → {last}".upper(), 11, 1.2, fill=SOFT))
