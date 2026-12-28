@@ -40,12 +40,12 @@ DETAILS = {
 # ------------------------------------------------------------ your projects
 # (file name, title, description, tech stack). Each card links to its repo in README.md.
 PROJECTS = [
-    ("flood", "Flood Prediction Model",
-     "Flood early-warning system for Sri Lanka's Kelani River basin. Work in progress: building the training data.",
-     ["Python", "pandas", "pdfplumber", "BeautifulSoup", "NASA IMERG"]),
-    ("url", "Malicious URL Detection",
-     "Classifies URLs as phishing, benign, defacement or malware using a soft-voting ensemble.",
-     ["Python", "scikit-learn", "XGBoost", "pandas", "Jupyter"]),
+    ("oyacast", "OyaCast",
+     "Live flood early warning for six river basins in south-west Sri Lanka, forecasting 6, 12 and 24 hours ahead.",
+     ["Python", "scikit-learn", "GitHub Actions", "Next.js"]),
+    ("linklens", "LinkLens",
+     "Chrome extension that shows how suspicious a page's address looks and explains why, all on your computer.",
+     ["TypeScript", "Chrome extension", "Python", "XGBoost"]),
     ("camread", "CamRead",
      "Reads hand gestures from your webcam in real time and replies with animated GIFs.",
      ["Python", "OpenCV", "MediaPipe", "NumPy", "Tkinter"]),
@@ -180,7 +180,7 @@ ROWS = [
     (112, [("top", 1000)]),
     (82, [("linkedin", 290), ("instagram", 220), ("links-end", 490)]),
     (640, [("intro", 1000)]),
-    (CARD_ROW, [("project-flood", 500), ("project-url", 500)]),
+    (CARD_ROW, [("project-oyacast", 500), ("project-linklens", 500)]),
     (CARD_ROW, [("project-camread", 500), ("project-cashease", 500)]),
     (802, [("telemetry", 1000)]),
     (200, [("streak-left", 84), (None, 832), ("streak-right", 84)]),
