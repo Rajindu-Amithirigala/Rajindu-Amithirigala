@@ -1,0 +1,18 @@
+<svg viewBox="0 0 340 100" width="340" height="100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="">
+<style>
+
+.head{font-family:head,Arial,sans-serif}
+.body{font-family:body,Arial,sans-serif;font-weight:500}
+.mono{font-family:mono,ui-monospace,Menlo,Consolas,monospace}
+.rise{opacity:0;animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.grow{transform:scaleX(0);transform-box:fill-box;transform-origin:left;animation:grow 1.1s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes grow{to{transform:scaleX(1)}}
+.draw{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.2s cubic-bezier(.6,0,.2,1) .4s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+@media (prefers-reduced-motion:reduce){.rise,.grow,.draw,.marquee{animation:none}.rise{opacity:1}.grow{transform:scaleX(1)}.draw{stroke-dashoffset:0}}
+</style>
+<image width="340" height="100" preserveAspectRatio="none" href="data:image/webp;base64,UklGRoYCAABXRUJQVlA4WAoAAAAQAAAAUwEAYwAAQUxQSB4AAAABDzD/ERFCTdtITBgcf65f9rp+RP8nAMCypt5/FwJWUDggQgIAADAXAJ0BKlQBZAA+VSqTRyOioaEjPugAcAqJaW7gQkivuNO1y4DyAOn35bx2OccDT+MET7HXrf4G+MqZ+u3YcVbmswlT18FLUffrEXTTUZi42ELxRnDVLIeOMr1sh/D7h4kgubybnBU4PV4wxdpw+wizS1GDobyFKmDlJCYnsGHkqgdegdKUfWpBcxtSaUGAdHM6qkbE8a49BMcNjYSWely6ANyZrspwK2K6/zESQGrmpGhisPV+lLKa6a7bzihmL5QAAP78FP3qxMA+Dao3VS8UUCBErzokems7ndDcc2sVj4GYcF6AqSzWQ21s3TjUoXk92ny68iZ1B9xD9RDqzV/hRpuWXtSM/tuoDS/wiwFHIcwDD+zUzxWcuwUb9USmuBlltTuv1iUn+ZFR8xJdQlYpYkWSVueRLt+lhuWzNOpToXxcU4WAqM2/NQQra6eXRLdPU8ywLteMdpJHDThYGjiSKR8vbCSpKicXE/++fSgcmT82AW5XTdqC9ExH/cxc1udtAUFVljRyDXDaL/MlDApdXZtSiibgJbycFNemvtfi4oB7GCDu4US2gUHPCH3fe4O22nvXnkK85PdThFkfhNRr/cqchRi8UWV3aNTNW3VCyOn+NVDRo5kixqBwfuh1Eb8R8wtOqqZSwYQF3V01pDIPxTiWtsTvNcyAICuET5ANvqwuyYsWPm3n6O845d1FOa89EUXoYblpcgCLEJyH7O9X8jFLbt7E4mKeIwtDtQmSQQTUKthJNXVLdI3UFcC3kAAA"/>
+
+</svg>

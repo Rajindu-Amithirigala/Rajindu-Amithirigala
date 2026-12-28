@@ -177,14 +177,14 @@ def refresh():
 CARD_GAP = 20
 CARD_ROW = 184 + CARD_GAP
 ROWS = [
-    (112, [("top", 1000)]),
-    (82, [("linkedin", 290), ("instagram", 220), ("links-end", 490)]),
+    (130, [("top", 1000)]),
     (640, [("intro", 1000)]),
     (CARD_ROW, [("project-oyacast", 500), ("project-linklens", 500)]),
     (CARD_ROW, [("project-camread", 500), ("project-cashease", 500)]),
     (802, [("telemetry", 1000)]),
     (200, [("streak-left", 84), (None, 832), ("streak-right", 84)]),
-    (400, [("footer", 1000)]),
+    (100, [("links-left", 340), ("linkedin", 160), ("instagram", 160), ("links-right", 340)]),
+    (240, [("footer", 1000)]),
 ]
 SLICES, HEIGHT = {}, 0
 for _h, _row in ROWS:
@@ -254,21 +254,20 @@ def delay(i, step=.12):
     return f'style="animation-delay:{i * step:.2f}s"'
 
 
-def section(num, title, end=R):
-    """Section heading with a brush stroke that draws itself."""
-    start = 172 + len(title) * 20
-    return (text(L, 58, num, 34, cls="head", fill=RED) + text(150, 56, title, 19, 3, cls="head")
-            + f'<path class="draw" d="M{start} 50C{start + 120} 46 {end - 160} 53 {end} 49" stroke="{INK}" stroke-width="2" stroke-linecap="round"/>')
+def section(num, title):
+    return text(L, 58, num, 34, cls="head", fill=RED) + text(150, 56, title, 19, 3, cls="head")
 
 
-def button(x, y, w, label, icon=""):
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="42" fill="#0b0b0c"/>{icon}'
-            + text(x + w / 2 + (12 if icon else 0), y + 26, label, 13, 1.5, "middle", fill="#f3f1ec"))
+def button(x, y, w, label):
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="42" fill="#0b0b0c"/>'
+            + text(x + w / 2, y + 26, label, 13, 1.5, "middle", fill="#f3f1ec"))
 
 
-def instagram_icon(x, y):
-    return (f'<g transform="translate({x} {y})" stroke="#f3f1ec" stroke-width="1.6"><rect x="1" y="1" width="14" height="14" rx="4"/>'
-            '<circle cx="8" cy="8" r="3.4"/><circle cx="12" cy="4" r=".6" fill="#f3f1ec"/></g>')
+def social(label, icon):
+    """A quiet text link: small icon, name, hairline underneath."""
+    return (f'<g transform="translate(26 57)" stroke="{SOFT}" stroke-width="1.4" stroke-linecap="round">'
+            f'<rect x="1" y="1" width="14" height="14" rx="4"/>{icon}</g>'
+            + text(51, 70, label, 15, cls="body") + line(26, 82, 134, 82))
 
 
 def project(slug, title, description, tools):
@@ -285,7 +284,7 @@ def whoami():
     for i, s in enumerate(DETAILS["lines"]):
         out.append(f'<g class="rise" {delay(i + 1)}>{text(L, y, s, 17, cls="body")}</g>')
         y += 29
-    out.append(line(L, y - 4, 730, y - 4))
+    out.append(line(L, y - 4, R, y - 4))
     y += 32
     for i, (k, v) in enumerate(DETAILS["rows"]):
         out.append(f'<g class="rise" {delay(i + 3)}>{text(L, y, k, 12, 2.5, fill=RED)}{text(194, y, v, 16, cls="body")}</g>')
@@ -318,7 +317,7 @@ def stack(items):
 def intro():
     items = json.loads((TOOLS / "icons.json").read_text(encoding="utf-8"))
     strip, css = stack(items)
-    body = (section("01", "WHOAMI", 700) + move(96, whoami()) + move(292, section("02", "STACK"))
+    body = (section("01", "WHOAMI") + move(96, whoami()) + move(292, section("02", "STACK"))
             + move(384, strip) + move(536, section("03", "PROJECTS")))
     label = " ".join(DETAILS["lines"] + [f"{k}: {v}." for k, v in DETAILS["rows"]])
     return svg("intro", label + " Tech stack: " + ", ".join(i["name"] for i in items), body, css)
@@ -405,12 +404,12 @@ def github_stats(d):
 
 def draw(d):
     files = {
-        "top": svg("top", ""), "links-end": svg("links-end", ""),
-        "linkedin": svg("linkedin", "LinkedIn", button(L, 28, 190, "LINKEDIN")),
-        "instagram": svg("instagram", "Instagram", button(0, 28, 200, "INSTAGRAM", instagram_icon(28, 41))),
+        "top": svg("top", ""), "links-left": svg("links-left", ""), "links-right": svg("links-right", ""),
+        "linkedin": svg("linkedin", "LinkedIn", social("LinkedIn", '<path d="M5 7.2V11.4M5 4.7V4.8M8 11.4V7.2M8 9C8 6.8 11.2 6.6 11.2 9V11.4"/>')),
+        "instagram": svg("instagram", "Instagram", social("Instagram", '<circle cx="8" cy="8" r="3.2"/><path d="M11.9 4.1V4.1"/>')),
         "intro": intro(), "telemetry": telemetry(d),
         "streak-left": svg("streak-left", ""), "streak-right": svg("streak-right", ""),
-        "footer": svg("footer", "Back to top", line(L, 40, 730, 40) + button(400, 128, 200, "↑ BACK TO TOP")),
+        "footer": svg("footer", "Back to top", button(400, 30, 200, "↑ BACK TO TOP")),
     }
     for slug, *card in PROJECTS:
         files[f"project-{slug}"] = project(slug, *card)

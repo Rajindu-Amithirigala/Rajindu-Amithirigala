@@ -13,23 +13,6 @@ SRC = Image.open(TOOLS / "scroll" / "source.png").convert("RGB")
 EDGE, PAPER = 34, 54  # where the woven border and the paper start, from each side
 
 
-def motif(box, scale):
-    """A bamboo drawing on its own, white where there is only paper."""
-    grey = SRC.crop(box).convert("L")
-    for y in range(grey.height):  # even out the shadow under the top roller
-        row = grey.crop((0, y, grey.width, y + 1))
-        lightest = max(1, sorted(row.tobytes())[int(grey.width * .9)])
-        grey.paste(row.point(lambda v: min(255, v * 240 // lightest)), (0, y))
-    grey = grey.point(lambda v: 255 if v > 222 else min(255, int(v * 255 / 222)))
-    return grey.resize((round(grey.width * scale), round(grey.height * scale)), Image.LANCZOS)
-
-
-def stamp(canvas, picture, x, y):
-    layer = Image.new("L", canvas.size, 255)
-    layer.paste(picture, (x, y))
-    return ImageChops.multiply(canvas, Image.merge("RGB", [layer] * 3))
-
-
 def border(box):
     """The woven edge, repeated down the page with soft joins."""
     tile = SRC.crop(box).resize((PAPER - EDGE, 450), Image.LANCZOS)
@@ -58,8 +41,6 @@ def roller():
 paper = SRC.crop((92, 450, 808, 900)).resize((1000 - 2 * PAPER, HEIGHT), Image.BICUBIC)
 page = Image.new("RGB", (1000, HEIGHT), "#f8f6ee")
 page.paste(paper, (PAPER, 0))
-page = stamp(page, motif((88, 100, 300, 445), .85).transpose(Image.FLIP_LEFT_RIGHT), 1000 - PAPER - 180, 100)
-page = stamp(page, motif((540, 925, 811, 1380), .74), 1000 - PAPER - 200, HEIGHT - 100 - 336)
 page.paste(border((68, 450, 87, 900)), (EDGE, 0))
 page.paste(border((814, 450, 833, 900)), (1000 - PAPER, 0))
 
